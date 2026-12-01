@@ -819,6 +819,9 @@ class MainActivity : Activity() {
             }
             setPadding(dp(15), dp(13), dp(15), dp(12))
             elevation = dp(4).toFloat()
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { launchPioneerPlayer() }
         }
 
         dashboardCover = ImageView(this).apply {
