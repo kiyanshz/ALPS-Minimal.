@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <queries>
         <package android:name="org.rajman.neshan.traffic.tehran.navigator" />
+        <package android:name="com.kiyansh1425.pioneerblueplayer.debug" />
+        <package android:name="com.kiyansh1425.pioneerblueplayer" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
