@@ -459,6 +459,19 @@ class MainActivity : Activity() {
         catch (_: Exception) { Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show(); false }
     }
 
+    private fun launchPioneerPlayer(): Boolean {
+        val pioneerPackages = listOf(
+            "com.kiyansh1425.pioneerblueplayer.debug",
+            "com.kiyansh1425.pioneerblueplayer"
+        )
+        for (targetPackage in pioneerPackages) {
+            val intent = packageManager.getLaunchIntentForPackage(targetPackage) ?: continue
+            if (launchSafely(intent)) return true
+        }
+        Toast.makeText(this, "برنامه Pioneer Player روی دستگاه پیدا نشد", Toast.LENGTH_SHORT).show()
+        return false
+    }
+
     private fun openPhoneDialer() {
         launchSafely(Intent(Intent.ACTION_DIAL), "برنامه تلفن در دستگاه پیدا نشد")
     }
@@ -589,6 +602,7 @@ class MainActivity : Activity() {
         val key = (app.label + " " + app.packageName).lowercase(Locale.ROOT)
         when {
             app.packageName == "alps.internal.booster" || key.contains("audio booster") || key.contains("تقویت صدا") -> audioBoosterDialog.show()
+            listOf("music", "موسیقی", "موزیک", "player", "پخش‌کننده").any { key.contains(it) } -> launchPioneerPlayer()
             listOf("video", "gallery", "photos", "گالری", "ویدیو", "فیلم").any { key.contains(it) } -> openVideoGallery()
             listOf("phone", "dialer", "تلفن", "تماس").any { key.contains(it) } -> showPhoneHub()
             listOf("message", "messaging", "sms", "پیام").any { key.contains(it) } -> openMessaging()
@@ -851,6 +865,11 @@ class MainActivity : Activity() {
             setPadding(dp(15), dp(13), dp(15), dp(12))
             elevation = dp(4).toFloat()
         }
+        // Open Pioneer Player when the non-control area of the music widget is tapped.
+        // Seek and transport controls keep their own touch handlers.
+        mediaPanel.isClickable = true
+        mediaPanel.isFocusable = true
+        mediaPanel.setOnClickListener { launchPioneerPlayer() }
 
         dashboardCover = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -919,7 +938,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(0, dp(45), 1f).apply { leftMargin = dp(5) })
         mediaPanel.addView(controls, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(4) })
 
-        val openPlayer = action("OPEN MUSIC PLAYER  ↗") { showMusic() }
+        val openPlayer = action("OPEN MUSIC PLAYER  ↗") { launchPioneerPlayer() }
         openPlayer.background = rounded(Color.argb(55, 103, 168, 255), 14)
         mediaPanel.addView(openPlayer, LinearLayout.LayoutParams(-1, dp(39)).apply { topMargin = dp(7) })
         content.addView(mediaPanel, LinearLayout.LayoutParams(0, -1, 0.82f))
