@@ -345,6 +345,7 @@ class MainActivity : ComponentActivity() {
         setOnClickListener { click() }
     }
 
+    // Opens the separately installed Pioneer Player without changing media transport controls.
     private fun launchPioneerPlayer(): Boolean {
         val packages = listOf("com.kiyansh1425.pioneerblueplayer", "com.kiyansh1425.pioneerblueplayer.debug")
         for (pkg in packages) {
