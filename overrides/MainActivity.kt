@@ -345,6 +345,23 @@ class MainActivity : ComponentActivity() {
         setOnClickListener { click() }
     }
 
+    private fun launchPioneerPlayer(): Boolean {
+        val packages = listOf("com.kiyansh1425.pioneerblueplayer", "com.kiyansh1425.pioneerblueplayer.debug")
+        for (pkg in packages) {
+            val intent = try { packageManager.getLaunchIntentForPackage(pkg) } catch (_: Exception) { null }
+            if (intent != null && tryStartActivity(intent)) return true
+        }
+        Toast.makeText(this, "برنامه Pioneer Player روی دستگاه نصب نیست", Toast.LENGTH_SHORT).show()
+        return false
+    }
+
+    private fun isMusicApp(label: String, pkg: String): Boolean {
+        val normalized = label.lowercase(Locale.ROOT)
+        return pkg == "com.kiyansh1425.pioneerblueplayer" ||
+            pkg == "com.kiyansh1425.pioneerblueplayer.debug" ||
+            listOf("music", "موسیقی", "موزیک").any { normalized.contains(it) }
+    }
+
     private fun addDock(root: LinearLayout) {
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -356,7 +373,7 @@ class MainActivity : ComponentActivity() {
             "HOME" to { showHome() },
             "APPS" to { showApps() },
             "MAP" to { showMap() },
-            "MUSIC" to { showMusic() },
+            "MUSIC" to { launchPioneerPlayer() },
             "SETTINGS" to { openSettings() }
         ).forEach { (label, callback) ->
             val item = TextView(this).apply {
@@ -403,6 +420,7 @@ class MainActivity : ComponentActivity() {
                 maxVolume = composeMaxMusicVolume.value,
                 onVolumeChange = { setMusicVolume(it) },
                 onOpenMap = { openNeshan() },
+                onLaunchMusic = { launchPioneerPlayer() },
                 onAppClick = { name, pkg -> if (name == "بلوتوث") composeBluetoothScreenState.value = true else openCarPlayApp(name, pkg) },
                 mapFactory = { mapView },
                 onMapEvent = null,
@@ -977,7 +995,8 @@ class MainActivity : ComponentActivity() {
         grid.layoutManager = GridLayoutManager(this, 5)
         val allApps = loadApps()
         val appAdapter = AppAdapter(allApps.toMutableList()) { app ->
-            packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
+            if (isMusicApp(app.label, app.packageName)) launchPioneerPlayer()
+            else packageManager.getLaunchIntentForPackage(app.packageName)?.let { startActivity(it) }
         }
         grid.adapter = appAdapter
         val search = findViewById<EditText>(R.id.appSearch)
@@ -997,7 +1016,7 @@ class MainActivity : ComponentActivity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
         findViewById<View>(R.id.dockMaps).setOnClickListener { showMap() }
-        findViewById<View>(R.id.dockMusic).setOnClickListener { showMusic() }
+        findViewById<View>(R.id.dockMusic).setOnClickListener { launchPioneerPlayer() }
         findViewById<View>(R.id.dockPhone).setOnClickListener {
             startActivity(Intent("android.intent.action.DIAL"))
         }
