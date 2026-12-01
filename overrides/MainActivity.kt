@@ -412,6 +412,19 @@ class MainActivity : Activity() {
         catch (_: Exception) { Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show(); false }
     }
 
+    private fun launchPioneerPlayer(): Boolean {
+        val packages = listOf(
+            "com.kiyansh1425.pioneerblueplayer",
+            "com.kiyansh1425.pioneerblueplayer.debug"
+        )
+        for (target in packages) {
+            val intent = packageManager.getLaunchIntentForPackage(target) ?: continue
+            if (launchSafely(intent)) return true
+        }
+        Toast.makeText(this, "برنامه Pioneer Player روی دستگاه پیدا نشد", Toast.LENGTH_SHORT).show()
+        return false
+    }
+
     private fun openPhoneDialer() {
         launchSafely(Intent(Intent.ACTION_DIAL), "برنامه تلفن در دستگاه پیدا نشد")
     }
@@ -540,6 +553,10 @@ class MainActivity : Activity() {
     private fun launchApp(app: AppItem) {
         val key = (app.label + " " + app.packageName).lowercase(Locale.ROOT)
         when {
+            app.packageName == "com.kiyansh1425.pioneerblueplayer" ||
+                app.packageName == "com.kiyansh1425.pioneerblueplayer.debug" ||
+                app.packageName == "alps.internal.music" ||
+                listOf("music", "موسیقی", "موزیک").any { key.contains(it) } -> launchPioneerPlayer()
             app.packageName == "alps.internal.booster" || key.contains("audio booster") || key.contains("تقویت صدا") -> audioBoosterDialog.show()
             listOf("video", "gallery", "photos", "گالری", "ویدیو", "فیلم").any { key.contains(it) } -> openVideoGallery()
             listOf("phone", "dialer", "تلفن", "تماس").any { key.contains(it) } -> showPhoneHub()
@@ -726,7 +743,7 @@ class MainActivity : Activity() {
         railItem("⌂", "HOME", true) { showHome() }
         railItem("▦", "APPS") { showApps() }
         railItem("⌖", "MAP") { showMap() }
-        railItem("♫", "MUSIC") { showMusic() }
+        railItem("♫", "MUSIC") { launchPioneerPlayer() }
         railItem("☎", "PHONE") { showPhoneHub() }
         val railSpacer = View(this)
         rail.addView(railSpacer, LinearLayout.LayoutParams(1, 0, 1f))
@@ -805,6 +822,7 @@ class MainActivity : Activity() {
         }
 
         dashboardCover = ImageView(this).apply {
+            setOnClickListener { launchPioneerPlayer() }
             scaleType = ImageView.ScaleType.CENTER_CROP
             background = rounded(Color.rgb(45, 61, 84), 20)
             clipToOutline = true
@@ -816,12 +834,14 @@ class MainActivity : Activity() {
             topMargin = dp(7); bottomMargin = dp(8)
         })
         homeTrackTitle = text("—", 15f, white, true).apply {
+            setOnClickListener { launchPioneerPlayer() }
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
         mediaPanel.addView(homeTrackTitle, LinearLayout.LayoutParams(-1, dp(27)))
         homeTrackArtist = text("", 11f, Color.rgb(169, 180, 198)).apply {
+            setOnClickListener { launchPioneerPlayer() }
             gravity = Gravity.CENTER
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
@@ -871,7 +891,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(0, dp(45), 1f).apply { leftMargin = dp(5) })
         mediaPanel.addView(controls, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(4) })
 
-        val openPlayer = action("OPEN MUSIC PLAYER  ↗") { showMusic() }
+        val openPlayer = action("OPEN MUSIC PLAYER  ↗") { launchPioneerPlayer() }
         openPlayer.background = rounded(Color.argb(55, 103, 168, 255), 14)
         mediaPanel.addView(openPlayer, LinearLayout.LayoutParams(-1, dp(39)).apply { topMargin = dp(7) })
         content.addView(mediaPanel, LinearLayout.LayoutParams(0, -1, 0.82f))
@@ -1394,7 +1414,7 @@ class MainActivity : Activity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
         findViewById<View>(R.id.dockMaps).setOnClickListener { showMap() }
-        findViewById<View>(R.id.dockMusic).setOnClickListener { showMusic() }
+        findViewById<View>(R.id.dockMusic).setOnClickListener { launchPioneerPlayer() }
         findViewById<View>(R.id.dockPhone).setOnClickListener { showPhoneHub() }
         findViewById<View>(R.id.dockSettings).setOnClickListener { openSettings() }
         findViewById<View>(R.id.dockHome).setOnClickListener { showHome() }
