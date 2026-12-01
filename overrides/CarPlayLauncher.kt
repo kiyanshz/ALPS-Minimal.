@@ -189,7 +189,8 @@ fun CarPlayApp(
     onAnswerCall: () -> Unit = {},
     onEndCall: () -> Unit = {},
     onSwitchCallAudio: () -> Unit = {},
-    onOpenCallKeypad: () -> Unit = {}
+    onOpenCallKeypad: () -> Unit = {},
+    onLaunchMusic: () -> Unit = {}
 ) {
     var music by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
@@ -197,7 +198,7 @@ fun CarPlayApp(
             np, onPlayPause, onNext, onPrev, onSeek,
             volume, maxVolume, onVolumeChange
         ) { music = false }
-        else CarPlayRoot(np, onPlayPause, onNext, onPrev, onSeek, onOpenMap, { music = true }, onAppClick, mapFactory, onMapEvent)
+        else CarPlayRoot(np, onPlayPause, onNext, onPrev, onSeek, onOpenMap, onLaunchMusic, onAppClick, mapFactory, onMapEvent)
         AnimatedVisibility(
             visible = callWindow != null,
             modifier = Modifier.fillMaxSize(),
